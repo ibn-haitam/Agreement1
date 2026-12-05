@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>চুক্তিপত্র</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#efe6d2;color:#2b2118;font-family:"Noto Serif Bengali",serif;line-height:1.8}
+main{max-width:600px;margin:auto;background:#fffaf0;padding:24px;border:3px double #8a6d3b}
+h1{text-align:center;margin-top:0}
+.signature-area{position:relative;width:100%;height:125px;margin-top:8px}
+canvas{display:block;width:calc(100% - 50px);height:125px;border:2px dashed #8a6d3b;border-radius:8px;background:white;touch-action:none;cursor:crosshair}
+.pen{position:absolute;left:calc(100% - 43px);top:8px;font-size:34px;line-height:1;pointer-events:none;z-index:5;transform:rotate(-35deg);transform-origin:center;transition:left .25s ease,top .25s ease,transform .2s ease}
+.pen.active{transform:rotate(-55deg) scale(1.12)}
+button{font:inherit;padding:5px 18px;margin-top:12px;background:#8a6d3b;color:white;border:0;border-radius:5px;cursor:pointer}
+#date{margin-top:18px}
+.term{display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer}
+.term input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:#8a6d3b}
+#submit{margin-left:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>চুক্তিপত্র</h1>
+<p>আমি, <b>নির্ঝরা মির্জা</b>, ইবনে হাইতামের পরিচয় জানার আগে নিচের শর্তগুলোতে সম্মতি দিচ্ছি:</p>
+<label class="term"><input type="checkbox" class="agree"><span>১. তাঁর পরিচয় আমি কারও কাছে প্রকাশ করব না।</span></label>
+<label class="term"><input type="checkbox" class="agree"><span>২. আমাদের আলোচনার বিষয় গোপন রাখব।</span></label>
+<label class="term"><input type="checkbox" class="agree"><span>৩. শুধু নির্ধারিত বিষয়গুলো নিয়ে কথা বলব ও উত্তর দেব।</span></label>
+<label class="term"><input type="checkbox" class="agree"><span>৪. অতিরিক্ত ঘনিষ্ঠ হওয়ার চেষ্টা করব না।</span></label>
+<p><b>উল্লিখিত শর্তগুলোর কোনোটি কোনোভাবে ভঙ্গ হলে ইবনে হাইতাম ও আমার পরিবারের মধ্যে ভুল বোঝাবুঝি সৃষ্টি হতে পারে এবং আমাদের আত্মীয়তার সম্পর্ক ক্ষতিগ্রস্ত হওয়ার আশঙ্কা রয়েছে।</b></p>
+<p>আমি স্বেচ্ছায় স্বাক্ষর করছি। আঙুল দিয়ে নিচের বক্সে সই করুন:</p>
+<div class="signature-area" id="area">
+<canvas id="c"></canvas>
+<span class="pen" id="pen">🖋️</span>
+</div>
+<button id="clear" type="button">মুছুন</button>
+<button id="submit" type="button">সাবমিট</button>
+<p id="msg" role="alert"></p>
+<form id="f" action="https://formsubmit.co/jobbara997@gmail.com" method="POST" enctype="multipart/form-data" hidden>
+<input type="hidden" name="_subject" value="চুক্তিপত্রে সই এসেছে">
+<input type="hidden" name="নাম" value="নির্ঝরা মির্জা">
+<input type="hidden" name="সম্মতি" value="৪টি শর্তেই টিক দেওয়া হয়েছে">
+<input type="file" name="attachment" id="file">
+</form>
+<p id="date"></p>
+</main>
+<script>
+const c=document.getElementById('c');
+const x=c.getContext('2d');
+const pen=document.getElementById('pen');
+let down=false;
+let signed=false;
+
+function setup(){
+ const rect=c.getBoundingClientRect();
+ const dpr=window.devicePixelRatio||1;
+ c.width=rect.width*dpr;
+ c.height=rect.height*dpr;
+ x.setTransform(dpr,0,0,dpr,0,0);
+ x.lineWidth=2.5;
+ x.lineCap='round';
+ x.lineJoin='round';
+ x.strokeStyle='#14246b';
+}
+setup();
+
+function position(e){
+ const r=c.getBoundingClientRect();
+ return [e.clientX-r.left-c.clientLeft,e.clientY-r.top-c.clientTop];
+}
+function movePen(e){
+ const [px,py]=position(e);
+ pen.style.left=(px-7)+'px';
+ pen.style.top=(py-29)+'px';
+ pen.classList.add('active');
+}
+function returnPen(){
+ down=false;
+ pen.style.left=(c.offsetWidth+8)+'px';
+ pen.style.top='8px';
+ pen.classList.remove('active');
+}
+c.addEventListener('pointerdown',e=>{
+ down=true;
+ c.setPointerCapture(e.pointerId);
+ const [px,py]=position(e);
+ x.beginPath();
+ x.moveTo(px,py);
+ movePen(e);
+});
+c.addEventListener('pointermove',e=>{
+ if(!down)return;
+ const [px,py]=position(e);
+ x.lineTo(px,py);
+ x.stroke();
+ signed=true;
+ movePen(e);
+});
+c.addEventListener('pointerup',returnPen);
+c.addEventListener('pointercancel',returnPen);
+document.getElementById('clear').onclick=()=>{
+ x.clearRect(0,0,c.width,c.height);
+ signed=false;
+ returnPen();
+};
+let lastWidth=window.innerWidth;
+window.addEventListener('resize',()=>{
+ // শুধু প্রস্থ বদলালে ক্যানভাস নতুন করে সাজানো, যাতে সই হঠাৎ মুছে না যায়
+ if(window.innerWidth===lastWidth)return;
+ lastWidth=window.innerWidth;
+ setup();
+ signed=false;
+ returnPen();
+});
+document.getElementById('date').textContent='তারিখ: '+new Date().toLocaleDateString('bn-BD');
+returnPen();
+
+const msg=document.getElementById('msg');
+document.getElementById('submit').onclick=()=>{
+ if(![...document.querySelectorAll('.agree')].every(b=>b.checked)){msg.textContent='অনুগ্রহ করে ৪টি শর্তেই টিক দিন।';return;}
+ if(!signed){msg.textContent='অনুগ্রহ করে সই করুন।';return;}
+ const out=document.createElement('canvas');
+ out.width=c.width; out.height=c.height;
+ const o=out.getContext('2d');
+ o.fillStyle='#fff';
+ o.fillRect(0,0,out.width,out.height);
+ o.drawImage(c,0,0);
+ out.toBlob(blob=>{
+  const dt=new DataTransfer();
+  dt.items.add(new File([blob],'signature.png',{type:'image/png'}));
+  document.getElementById('file').files=dt.files;
+  msg.textContent='পাঠানো হচ্ছে...';
+  document.getElementById('f').submit();
+ },'image/png');
+};
+</script>
+</body>
+</html>
