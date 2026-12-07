@@ -14,14 +14,85 @@ canvas{display:block;width:calc(100% - 50px);height:125px;border:2px dashed #8a6
 .pen{position:absolute;left:calc(100% - 43px);top:8px;font-size:34px;line-height:1;pointer-events:none;z-index:5;transform:rotate(-35deg);transform-origin:center;transition:left .25s ease,top .25s ease,transform .2s ease}
 .pen.active{transform:rotate(-55deg) scale(1.12)}
 button{font:inherit;padding:5px 18px;margin-top:12px;background:#8a6d3b;color:white;border:0;border-radius:5px;cursor:pointer}
-#date{margin-top:18px}
 .term{display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer}
 .term input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:#8a6d3b}
-#submit{margin-left:8px}
+.email-box{margin-top:22px}
+.email-box label{display:block;font-weight:bold}
+.email-box input{width:100%;font:inherit;font-size:16px;padding:8px 10px;margin-top:4px;border:2px solid #8a6d3b;border-radius:6px;background:white}
+#submit{display:block;width:100%;margin-top:18px;padding:9px 18px}
+#msg{min-height:1.8em;margin:8px 0 0}
+#date{margin-top:36px;margin-bottom:0}
+
+/* পপআপ */
+#popup{position:fixed;inset:0;background:rgba(43,33,24,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+#popup.show{display:flex}
+.popup-card{position:relative;width:100%;max-width:360px;background:#fffaf0;border:3px double #8a6d3b;border-radius:10px;padding:32px 24px 28px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:pop .3s ease}
+.popup-card p{margin:0;font-size:20px}
+#popupClose{position:absolute;top:6px;right:8px;margin:0;padding:0;width:34px;height:34px;font-size:26px;line-height:1;background:transparent;color:#2b2118}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ভেরিফিকেশন গেট */
+#gate{position:fixed;inset:0;background:#efe6d2;display:flex;align-items:center;justify-content:center;padding:16px;z-index:200;font-family:Arial,Helvetica,sans-serif;line-height:1.4}
+#gate[hidden]{display:none}
+.gate-card{width:100%;max-width:360px;background:#f9f9f9;border:2px solid #d3d3d3;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.15);padding:18px}
+.robot-row{display:flex;align-items:center;gap:14px;cursor:pointer;user-select:none}
+.robot-box{width:32px;height:32px;flex:none;border:2px solid #c1c1c1;border-radius:3px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;color:#0a9a54}
+.robot-box.loading{border-color:transparent;background:none}
+.robot-box.loading::after{content:"";width:22px;height:22px;border:3px solid #cfcfcf;border-top-color:#4a7bd0;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.robot-label{font-size:18px;color:#222}
+.badge{margin-left:auto;text-align:center;flex:none;color:#8a8a8a}
+.badge svg{display:block;margin:0 auto 2px}
+.badge b{display:block;font-size:10px;letter-spacing:.3px;color:#6b6b6b}
+.badge small{display:block;font-size:9px;color:#a5a5a5}
+.gate-title{font-weight:bold;font-size:17px;margin:0 0 12px;color:#222}
+.scramble{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:18px;background:#fff;border:1px solid #ddd;border-radius:6px;padding:16px 6px;margin-bottom:12px}
+.word{display:flex;flex-wrap:nowrap}
+.word span{display:inline-block;font-size:clamp(20px,6.5vw,28px);font-weight:bold;letter-spacing:1px;color:#2a3a6a;font-family:"Courier New",monospace}
+.gate-card input[type=text]{width:100%;font-size:16px;padding:9px 10px;border:2px solid #c1c1c1;border-radius:5px}
+.gate-card .hint{margin:8px 0 0;font-size:14px;color:#555}
+.gate-card button{width:100%;margin-top:12px;font-family:Arial,sans-serif;background:#4a7bd0;padding:9px}
+#gateErr{min-height:1.4em;margin:8px 0 0;color:#c0392b;font-size:14px}
 </style>
 </head>
 <body>
-<main>
+
+<!-- ভেরিফিকেশন গেট -->
+<div id="gate">
+<div class="gate-card">
+<div id="stage1">
+<div class="robot-row" id="robotRow">
+<div class="robot-box" id="robotBox"></div>
+<span class="robot-label">I'm not a robot</span>
+<div class="badge">
+<svg width="40" height="44" viewBox="0 0 40 44" aria-hidden="true">
+<defs>
+<linearGradient id="shieldG" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#2fb5a8"/>
+<stop offset="1" stop-color="#2a3a8c"/>
+</linearGradient>
+</defs>
+<path d="M20 2 L37 8 V21 C37 31 30 39 20 42 C10 39 3 31 3 21 V8 Z" fill="url(#shieldG)"/>
+<circle cx="20" cy="17" r="5" fill="#fff"/>
+<path d="M10 31 C11 24 29 24 30 31 C27 35 24 37 20 38.5 C16 37 13 35 10 31Z" fill="#fff"/>
+</svg>
+<b>Human Check</b>
+<small>Safe · Private</small>
+</div>
+</div>
+</div>
+<div id="stage2" hidden>
+<p class="gate-title">Verify that it's you</p>
+<div class="scramble" id="scramble"></div>
+<input type="text" id="nameInput" placeholder="Type the name here" autocomplete="off" autocapitalize="off" spellcheck="false">
+<p class="hint">Type the above name correctly.</p>
+<p id="gateErr" role="alert"></p>
+<button id="gateBtn" type="button">Verify</button>
+</div>
+</div>
+</div>
+
+<main id="contract" hidden>
 <h1>চুক্তিপত্র</h1>
 <p>আমি, <b>নির্ঝরা মির্জা</b>, ইবনে হাইতামের পরিচয় জানার আগে নিচের শর্তগুলোতে সম্মতি দিচ্ছি:</p>
 <label class="term"><input type="checkbox" class="agree"><span>১. তাঁর পরিচয় আমি কারও কাছে প্রকাশ করব না।</span></label>
@@ -35,17 +106,107 @@ button{font:inherit;padding:5px 18px;margin-top:12px;background:#8a6d3b;color:wh
 <span class="pen" id="pen">🖋️</span>
 </div>
 <button id="clear" type="button">মুছুন</button>
+
+<div class="email-box">
+<label for="email">ইমেইল</label>
+<input type="email" id="email" placeholder="Type your email address" autocomplete="email">
+</div>
+
 <button id="submit" type="button">সাবমিট</button>
 <p id="msg" role="alert"></p>
+
 <form id="f" action="https://formsubmit.co/jobbara997@gmail.com" method="POST" enctype="multipart/form-data" hidden>
 <input type="hidden" name="_subject" value="চুক্তিপত্রে সই এসেছে">
 <input type="hidden" name="নাম" value="নির্ঝরা মির্জা">
 <input type="hidden" name="সম্মতি" value="৪টি শর্তেই টিক দেওয়া হয়েছে">
+<input type="hidden" name="ইমেইল_ঠিকানা" id="emailOut">
 <input type="file" name="attachment" id="file">
 </form>
 <p id="date"></p>
 </main>
+
+<div id="popup" role="dialog" aria-modal="true" aria-label="ছদ্মনাম">
+<div class="popup-card">
+<button id="popupClose" type="button" aria-label="বন্ধ করুন">✕</button>
+<p>আমার ছদ্মনাম: <b>ইবনে হাইতাম</b></p>
+</div>
+</div>
+
 <script>
+/* ---------- ভেরিফিকেশন গেট ---------- */
+const NAME_WORDS=['Nirjara','Mirza'];
+const KEEP=3; // প্রতিটি শব্দের প্রথম কয়টি বর্ণ ঠিক জায়গায় থাকবে
+const gate=document.getElementById('gate');
+const stage1=document.getElementById('stage1');
+const stage2=document.getElementById('stage2');
+const robotBox=document.getElementById('robotBox');
+const scrambleEl=document.getElementById('scramble');
+const nameInput=document.getElementById('nameInput');
+const gateErr=document.getElementById('gateErr');
+let robotBusy=false;
+
+function shuffleWord(w){
+ const head=w.slice(0,KEEP);
+ const tail=w.slice(KEEP).split('');
+ if(tail.length<2)return w;
+ let r;
+ let tries=0;
+ do{
+  for(let i=tail.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [tail[i],tail[j]]=[tail[j],tail[i]];
+  }
+  r=head+tail.join('');
+  tries++;
+ }while(r.toLowerCase()===w.toLowerCase() && tries<50);
+ return r;
+}
+function showScramble(){
+ scrambleEl.innerHTML='';
+ NAME_WORDS.forEach(w=>{
+  const div=document.createElement('div');
+  div.className='word';
+  shuffleWord(w).toLowerCase().split('').forEach((ch,i)=>{
+   const s=document.createElement('span');
+   s.textContent=i===0?ch.toUpperCase():ch;
+   s.style.transform='rotate('+(Math.random()*16-8).toFixed(1)+'deg) translateY('+(Math.random()*6-3).toFixed(1)+'px)';
+   div.appendChild(s);
+  });
+  scrambleEl.appendChild(div);
+ });
+}
+
+document.getElementById('robotRow').onclick=()=>{
+ if(robotBusy)return;
+ robotBusy=true;
+ robotBox.classList.add('loading');
+ setTimeout(()=>{
+  robotBox.classList.remove('loading');
+  robotBox.textContent='✔';
+  setTimeout(()=>{
+   stage1.hidden=true;
+   stage2.hidden=false;
+   showScramble();
+   nameInput.focus();
+  },700);
+ },900);
+};
+
+function checkName(){
+ const v=nameInput.value.trim().toLowerCase().replace(/\s+/g,' ');
+ if(v===NAME_WORDS.join(' ').toLowerCase()){
+  gate.hidden=true;
+  openContract();
+ }else{
+  gateErr.textContent='Incorrect. Try again with a new puzzle.';
+  nameInput.value='';
+  showScramble();
+ }
+}
+document.getElementById('gateBtn').onclick=checkName;
+nameInput.addEventListener('keydown',e=>{if(e.key==='Enter')checkName();});
+
+/* ---------- চুক্তিপত্র ---------- */
 const c=document.getElementById('c');
 const x=c.getContext('2d');
 const pen=document.getElementById('pen');
@@ -63,7 +224,6 @@ function setup(){
  x.lineJoin='round';
  x.strokeStyle='#14246b';
 }
-setup();
 
 function position(e){
  const r=c.getBoundingClientRect();
@@ -109,17 +269,33 @@ window.addEventListener('resize',()=>{
  // শুধু প্রস্থ বদলালে ক্যানভাস নতুন করে সাজানো, যাতে সই হঠাৎ মুছে না যায়
  if(window.innerWidth===lastWidth)return;
  lastWidth=window.innerWidth;
+ if(document.getElementById('contract').hidden)return;
  setup();
  signed=false;
  returnPen();
 });
 document.getElementById('date').textContent='তারিখ: '+new Date().toLocaleDateString('bn-BD');
-returnPen();
+
+const popup=document.getElementById('popup');
+document.getElementById('popupClose').onclick=()=>popup.classList.remove('show');
+
+// গেট পার হলে চুক্তিপত্র দেখানো; তারপর ৪ সেকেন্ড পরে পপআপ
+function openContract(){
+ document.getElementById('contract').hidden=false;
+ setup();
+ returnPen();
+ window.scrollTo(0,0);
+ setTimeout(()=>popup.classList.add('show'),4000);
+}
 
 const msg=document.getElementById('msg');
+const email=document.getElementById('email');
 document.getElementById('submit').onclick=()=>{
  if(![...document.querySelectorAll('.agree')].every(b=>b.checked)){msg.textContent='অনুগ্রহ করে ৪টি শর্তেই টিক দিন।';return;}
  if(!signed){msg.textContent='অনুগ্রহ করে সই করুন।';return;}
+ const em=email.value.trim();
+ if(em && !email.checkValidity()){msg.textContent='ইমেইল ঠিকানাটি সঠিক নয়। ঠিক করুন, অথবা ঘরটি ফাঁকা রাখুন।';return;}
+ document.getElementById('emailOut').value=em||'দেওয়া হয়নি';
  const out=document.createElement('canvas');
  out.width=c.width; out.height=c.height;
  const o=out.getContext('2d');
